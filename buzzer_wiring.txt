@@ -1,0 +1,145 @@
+╔═══════════════════════════════════════════════════════════════╗
+║         BUZZER WIRING DIAGRAM - GPIO15                        ║
+╚═══════════════════════════════════════════════════════════════╝
+
+OPTION 1: Active Buzzer (Recommended - Simpler)
+┌─────────────────────────────────────────────────────────┐
+│                                                         │
+│  ESP32-C3                                              │
+│  ┌────────┐                                           │
+│  │ GPIO15 ├──────┬─────[1kΩ]─────┐                   │
+│  └────────┘      │                │                    │
+│                  │            ┌───▼───┐  NPN           │
+│                  │            │   B   │  Transistor    │
+│                  │            │ 2N2222│  (e.g. 2N2222)│
+│                  │         ┌──┤   E   ├──┐            │
+│  ┌────────┐      │         │  └───────┘  │            │
+│  │  3.3V  ├──────┼─────────┤             │            │
+│  └────────┘      │         │   Buzzer    │            │
+│                  │   (+)   │   ~~♪~~     │  (-)       │
+│                  └─────────┴─────────────┴────┐       │
+│  ┌────────┐                                   │       │
+│  │  GND   ├───────────────────────────────────┘       │
+│  └────────┘                                           │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+
+OPTION 2: Without Transistor (Low-current buzzers only)
+┌─────────────────────────────────────────────────────────┐
+│                                                         │
+│  ESP32-C3                                              │
+│  ┌────────┐                                           │
+│  │ GPIO15 ├──────[100Ω]─────┐                         │
+│  └────────┘                  │                         │
+│                              │   Buzzer                │
+│                        (+)   │   ~~♪~~    (-)          │
+│                              └────────────┐            │
+│  ┌────────┐                               │            │
+│  │  GND   ├───────────────────────────────┘            │
+│  └────────┘                                           │
+│                                                         │
+│  ⚠️  WARNING: Only for buzzers drawing < 12mA         │
+│     (ESP32-C3 max GPIO current = 40mA, safe = 12mA)   │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+
+OPTION 3: 5V Buzzer with Transistor (Louder sound)
+┌─────────────────────────────────────────────────────────┐
+│                                                         │
+│  ESP32-C3                                              │
+│  ┌────────┐                                           │
+│  │ GPIO15 ├──────[1kΩ]─────┐                          │
+│  └────────┘                 │                          │
+│                         ┌───▼───┐  NPN                 │
+│                         │   B   │  Transistor          │
+│  ┌────────┐         ┌──┤ 2N2222├──┐                  │
+│  │  5V    ├─────────┤  │   E   │  │                   │
+│  └────────┘         │  └───────┘  │                   │
+│                     │   Buzzer    │                    │
+│               (+)   │   ~~♪~~     │  (-)               │
+│                     └─────────────┴────┐               │
+│  ┌────────┐                            │               │
+│  │  GND   ├────────────────────────────┘               │
+│  └────────┘                                           │
+│                                                         │
+│  ✓ Louder sound                                        │
+│  ✓ Better for larger buzzers                           │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════╗
+║                    COMPONENT SPECIFICATIONS                   ║
+╚═══════════════════════════════════════════════════════════════╝
+
+Active Buzzer:
+  - Voltage: 3-5V
+  - Current: 10-30mA typical
+  - Has built-in oscillator (simpler to use)
+  - Example: TMB12A05
+
+Passive Buzzer:
+  - Requires PWM signal (not implemented yet)
+  - More control over tone/frequency
+  - Example: MLT-8530
+
+Transistor (NPN):
+  - Type: 2N2222, 2N3904, BC547, or similar
+  - Purpose: Amplify current, protect GPIO
+  - Always recommended for safety
+
+Resistor:
+  - 1kΩ (brown-black-red) for base
+  - 100Ω (brown-black-brown) for direct connection
+
+╔═══════════════════════════════════════════════════════════════╗
+║                    PIN ASSIGNMENT SUMMARY                     ║
+╚═══════════════════════════════════════════════════════════════╝
+
+GPIO   | Function           | Component
+-------+--------------------+---------------------------
+  8    | Encoder CLK        | Rotary Encoder
+  9    | Encoder DT         | Rotary Encoder
+ 14    | Encoder Button     | Rotary Encoder
+ 15    | Buzzer Output      | Buzzer 🔊
+ 19    | I2C SDA            | SHT30 Temperature Sensor
+ 20    | I2C SCL            | SHT30 Temperature Sensor
+ +     | SPI Display        | ST7789 TFT (see menuconfig)
+
+╔═══════════════════════════════════════════════════════════════╗
+║                    TESTING THE BUZZER                         ║
+╚═══════════════════════════════════════════════════════════════╝
+
+1. Flash the firmware to ESP32-C3
+2. On startup, you should hear a 3-tone rising melody
+3. Rotate encoder → Short beeps
+4. Press button → Medium beep
+5. Long press → Long beep
+6. Swipe pages → Double beep
+
+If no sound:
+  ✓ Check wiring and polarity
+  ✓ Verify GPIO15 is not used elsewhere
+  ✓ Test buzzer directly with 3.3V/GND
+  ✓ Use multimeter to check GPIO15 output
+  ✓ Check transistor orientation (E-B-C pins)
+
+╔═══════════════════════════════════════════════════════════════╗
+║                    TRANSISTOR PINOUT (2N2222)                 ║
+╚═══════════════════════════════════════════════════════════════╝
+
+         Front View (Flat side facing you)
+              ┌─────┐
+              │  ─  │  ← Flat side
+              └─┬─┬─┘
+                │ │ │
+                E B C
+                │ │ │
+              GND│ │
+                 │ └──→ +3.3V via buzzer
+                 └────→ GPIO15 via 1kΩ resistor
+
+E = Emitter (to GND)
+B = Base (to GPIO15 via 1kΩ)
+C = Collector (to buzzer +)
+
+✅ Wiring diagram complete!

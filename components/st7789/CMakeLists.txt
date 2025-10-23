@@ -1,0 +1,5 @@
+set(srcs "st7789.c" "fontx.c")
+
+idf_component_register(SRCS "${srcs}"
+                       REQUIRES driver
+                       INCLUDE_DIRS ".")
